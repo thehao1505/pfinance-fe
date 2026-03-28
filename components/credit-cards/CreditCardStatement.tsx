@@ -61,8 +61,10 @@ export default function CreditCardStatement({ card }: CreditCardStatementProps) 
   const statement = data?.creditCardStatement;
   
   const usedPercent = card.creditLimit
-      ? Math.min(100, (Number(card.balance) / Number(card.creditLimit)) * 100)
+      ? Math.min(100, (Number(card.balance) / Number(card.creditLimit)) * -100)
       : 0;
+  
+  const availablePercent = Math.max(0, 100 - usedPercent);
 
   return (
     <div className="rounded-[var(--radius-card)] bg-surface border border-surface-border overflow-hidden">
@@ -92,7 +94,7 @@ export default function CreditCardStatement({ card }: CreditCardStatementProps) 
             <div className="h-2 bg-surface-hover rounded-full overflow-hidden">
                <div
                   className={`h-full rounded-full transition-all ${usedPercent > 80 ? "bg-expense" : "bg-primary"}`}
-                  style={{ width: `${usedPercent}%` }}
+                  style={{ width: `${availablePercent}%` }}
                />
             </div>
           </div>

@@ -15,12 +15,14 @@ interface Category { id: string; name: string; type: string; icon?: string; }
 const TX_TYPES = [
   { value: "EXPENSE", label: "Expense", className: "text-expense border-expense/40 bg-expense-muted" },
   { value: "INCOME", label: "Income", className: "text-income border-income/40 bg-income-muted" },
+  { value: "TRANSFER", label: "Transfer", className: "text-blue-500 border-blue-500/40 bg-blue-500/10" },
 ];
 
 export default function QuickAddTransaction({ onClose }: { onClose: () => void }) {
-  const [type, setType] = useState<"EXPENSE" | "INCOME">("EXPENSE");
+  const [type, setType] = useState<"EXPENSE" | "INCOME" | "TRANSFER">("EXPENSE");
   const [amount, setAmount] = useState("");
   const [accountId, setAccountId] = useState("");
+  const [toAccountId, setToAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -39,7 +41,13 @@ export default function QuickAddTransaction({ onClose }: { onClose: () => void }
     e.preventDefault();
     setError("");
     if (!accountId) return setError("Please select an account");
-    if (!categoryId) return setError("Please select a category");
+    if (type === "TRANSFER") {
+      if (!toAccountId) return setError("Please select a destination account");
+      if (accountId === toAccountId) return setError("Source and destination accounts must be different");
+    } else {
+      if (!categoryId) return setError("Please select a category");
+    }
+
     try {
       await createTransaction({
         variables: {
@@ -47,7 +55,8 @@ export default function QuickAddTransaction({ onClose }: { onClose: () => void }
             amount: parseFloat(amount),
             type,
             accountId,
-            categoryId,
+            toAccountId: type === "TRANSFER" ? toAccountId : undefined,
+            categoryId: type === "TRANSFER" ? undefined : categoryId,
             note: note || undefined,
             date: new Date(date).toISOString(),
           },
@@ -86,7 +95,11 @@ export default function QuickAddTransaction({ onClose }: { onClose: () => void }
               <button
                 key={t.value}
                 type="button"
-                onClick={() => { setType(t.value as "EXPENSE" | "INCOME"); setCategoryId(""); }}
+                onClick={() => {
+                  setType(t.value as "EXPENSE" | "INCOME" | "TRANSFER");
+                  setCategoryId("");
+                  setToAccountId("");
+                }}
                 className={`flex-1 py-2 text-sm font-medium rounded-[var(--radius-btn)] border transition-colors ${
                   type === t.value ? t.className : "border-surface-border text-muted hover:text-foreground"
                 }`}
@@ -109,25 +122,41 @@ export default function QuickAddTransaction({ onClose }: { onClose: () => void }
               onChange={(e) => setAmount(e.target.value)} placeholder="50000" className={inputCls} />
           </div>
 
-          {/* Account + Category */}
+          {/* Account + Category/To Account */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted">Account</label>
+              <label className="text-xs font-medium text-muted">
+                {type === "TRANSFER" ? "From Account" : "Account"}
+              </label>
               <select id="quick-account" value={accountId} onChange={(e) => setAccountId(e.target.value)} className={inputCls}>
                 <option value="">Select…</option>
-                {accounts.filter(a => a.type !== "CREDIT_CARD").map((a) => (
+                {accounts.map((a) => (
                   <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted">Category</label>
-              <select id="quick-category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputCls}>
-                <option value="">Select…</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
-                ))}
-              </select>
+              {type === "TRANSFER" ? (
+                <>
+                  <label className="text-xs font-medium text-muted">To Account</label>
+                  <select id="quick-to-account" value={toAccountId} onChange={(e) => setToAccountId(e.target.value)} className={inputCls}>
+                    <option value="">Select…</option>
+                    {accounts.map((a) => (
+                      <option key={a.id} value={a.id}>{a.name}</option>
+                    ))}
+                  </select>
+                </>
+              ) : (
+                <>
+                  <label className="text-xs font-medium text-muted">Category</label>
+                  <select id="quick-category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputCls}>
+                    <option value="">Select…</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                    ))}
+                  </select>
+                </>
+              )}
             </div>
           </div>
 
