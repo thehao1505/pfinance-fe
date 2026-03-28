@@ -1,13 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import { GET_ACCOUNTS } from "@/lib/graphql-operations";
+import EditAccountModal from "../accounts/EditAccountModal";
 
 interface Account {
   id: string;
   name: string;
   type: string;
   balance: number;
+  creditLimit?: number;
+  billingDate?: number;
+  dueDate?: number;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -36,6 +41,8 @@ function formatCurrencyShort(amount: number): string {
 
 export default function AccountSummary() {
   const { data, loading } = useQuery<{ accounts: Account[] }>(GET_ACCOUNTS);
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
+  
   const accounts = data?.accounts ?? [];
 
   if (loading) {
@@ -63,24 +70,47 @@ export default function AccountSummary() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3">
-      {accounts.map((acc) => (
-        <div
-          key={acc.id}
-          className="rounded-[var(--radius-card)] bg-surface border border-surface-border px-4 py-3.5 space-y-2 hover:border-subtle transition-colors"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-base">{TYPE_ICON[acc.type] ?? "💰"}</span>
-            <span className="text-xs text-subtle">{TYPE_LABELS[acc.type] ?? acc.type}</span>
+    <>
+      <div className="grid grid-cols-2 gap-3">
+        {accounts.map((acc) => (
+          <div
+            key={acc.id}
+            className="group relative rounded-[var(--radius-card)] bg-surface border border-surface-border px-4 py-3.5 space-y-2 hover:border-subtle transition-all"
+          >
+            {/* Action Buttons */}
+            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingAccount(acc);
+                }}
+                className="p-1 rounded bg-surface/80 text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+                title="Edit Account"
+              >
+                <span className="material-symbols-rounded" style={{ fontSize: "16px" }}>edit</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-base">{TYPE_ICON[acc.type] ?? "💰"}</span>
+              <span className="text-xs text-subtle">{TYPE_LABELS[acc.type] ?? acc.type}</span>
+            </div>
+            <div>
+              <p className="text-sm font-medium truncate pr-6">{acc.name}</p>
+              <p className={`text-base font-semibold tabular-nums ${acc.type === "CREDIT_CARD" ? "text-expense" : "text-income"}`}>
+                ₫{formatCurrencyShort(Number(acc.balance))}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium truncate">{acc.name}</p>
-            <p className={`text-base font-semibold tabular-nums ${acc.type === "CREDIT_CARD" ? "text-expense" : "text-income"}`}>
-              ₫{formatCurrencyShort(Number(acc.balance))}
-            </p>
-          </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+
+      {editingAccount && (
+        <EditAccountModal
+          account={editingAccount}
+          onClose={() => setEditingAccount(null)}
+        />
+      )}
+    </>
   );
 }

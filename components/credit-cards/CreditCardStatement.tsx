@@ -78,7 +78,7 @@ export default function CreditCardStatement({ card }: CreditCardStatementProps) 
             <div>
               <h3 className="font-semibold text-foreground">{card.name}</h3>
               <p className="text-xs text-subtle mt-0.5">
-                Current Debt: <span className="text-expense font-medium">{formatVND(Number(card.balance))}</span>
+                Current Debt: <span className="text-expense font-medium">{formatVND(-1 *Number(card.balance))}</span>
               </p>
             </div>
           </div>

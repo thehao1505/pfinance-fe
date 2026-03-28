@@ -33,6 +33,16 @@ export const ME_QUERY = gql`
   }
 `;
 
+export const UPDATE_PROFILE = gql`
+  mutation UpdateProfile($input: UpdateProfileInput!) {
+    updateProfile(input: $input) {
+      id
+      name
+      email
+    }
+  }
+`;
+
 /* ── Accounts ─────────────────────────────────────────────────── */
 
 export const GET_ACCOUNTS = gql`
@@ -60,6 +70,24 @@ export const CREATE_ACCOUNT = gql`
   }
 `;
 
+export const UPDATE_ACCOUNT = gql`
+  mutation UpdateAccount($id: ID!, $input: UpdateAccountInput!) {
+    updateAccount(id: $id, input: $input) {
+      id
+      name
+      balance
+    }
+  }
+`;
+
+export const REMOVE_ACCOUNT = gql`
+  mutation RemoveAccount($id: String!) {
+    removeAccount(id: $id) {
+      id
+    }
+  }
+`;
+
 /* ── Categories ───────────────────────────────────────────────── */
 
 export const GET_CATEGORIES = gql`
@@ -80,6 +108,24 @@ export const CREATE_CATEGORY = gql`
       name
       type
       icon
+    }
+  }
+`;
+
+export const UPDATE_CATEGORY = gql`
+  mutation UpdateCategory($id: String!, $input: UpdateCategoryInput!) {
+    updateCategory(id: $id, input: $input) {
+      id
+      name
+      icon
+    }
+  }
+`;
+
+export const REMOVE_CATEGORY = gql`
+  mutation RemoveCategory($id: String!) {
+    removeCategory(id: $id) {
+      id
     }
   }
 `;
@@ -113,7 +159,27 @@ export const CREATE_TRANSACTION = gql`
       id
       amount
       type
+      note
       date
+    }
+  }
+`;
+
+export const UPDATE_TRANSACTION = gql`
+  mutation UpdateTransaction($id: String!, $input: UpdateTransactionInput!) {
+    updateTransaction(id: $id, input: $input) {
+      id
+      amount
+      note
+      date
+    }
+  }
+`;
+
+export const REMOVE_TRANSACTION = gql`
+  mutation RemoveTransaction($id: String!) {
+    removeTransaction(id: $id) {
+      id
     }
   }
 `;
@@ -237,6 +303,24 @@ export const REPAY_DEBT = gql`
       id
       status
       paidAmount
+    }
+  }
+`;
+
+export const UPDATE_DEBT = gql`
+  mutation UpdateDebt($id: String!, $input: UpdateDebtInput!) {
+    updateDebt(id: $id, input: $input) {
+      id
+      personName
+      note
+    }
+  }
+`;
+
+export const REMOVE_DEBT = gql`
+  mutation RemoveDebt($id: String!) {
+    removeDebt(id: $id) {
+      id
     }
   }
 `;

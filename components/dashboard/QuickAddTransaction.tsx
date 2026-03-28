@@ -18,6 +18,12 @@ const TX_TYPES = [
   { value: "TRANSFER", label: "Transfer", className: "text-blue-500 border-blue-500/40 bg-blue-500/10" },
 ];
 
+const getLocalISOString = () => {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 16);
+};
+
 export default function QuickAddTransaction({ onClose }: { onClose: () => void }) {
   const [type, setType] = useState<"EXPENSE" | "INCOME" | "TRANSFER">("EXPENSE");
   const [amount, setAmount] = useState("");
@@ -25,7 +31,7 @@ export default function QuickAddTransaction({ onClose }: { onClose: () => void }
   const [toAccountId, setToAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [note, setNote] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(getLocalISOString());
   const [error, setError] = useState("");
 
   const { data: accountData } = useQuery<{ accounts: Account[] }>(GET_ACCOUNTS);
@@ -162,8 +168,8 @@ export default function QuickAddTransaction({ onClose }: { onClose: () => void }
 
           {/* Date */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted">Date</label>
-            <input id="quick-date" type="date" required value={date}
+            <label className="text-xs font-medium text-muted">Date & Time</label>
+            <input id="quick-date" type="datetime-local" required value={date}
               onChange={(e) => setDate(e.target.value)} className={inputCls} />
           </div>
 
